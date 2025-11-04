@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 
 export default function OurCourseCard({ course }) {
-    console.log(course);
+    // console.log(course);
     return (
         <div className="flex flex-col rounded-lg bg-secondary p-6 text-text-color sm:p-8 xl:min-h-130 xl:min-w-130">
             <img

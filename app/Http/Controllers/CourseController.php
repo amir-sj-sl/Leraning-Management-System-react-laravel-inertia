@@ -16,7 +16,7 @@ class CourseController extends Controller
     public function index ()
     {
         // $courses = Course::paginate(20)->get();
-        $courses = Course::with('owner')->with('category')->paginate(10);
+        $courses = Course::with('owner', 'category')->paginate(2);
         
 
         // dd($courses);
@@ -26,7 +26,7 @@ class CourseController extends Controller
 
     public function show ($id)
     {
-        $course = Course::with('category')->with('owner')->findOrFail($id);
+        $course = Course::with('owner', 'category')->findOrFail($id);
         $lessons = Lesson::where('course_id', $id)->orderBy('order')->get();
         
         // $owner = User::where('id', $course->owner_id)->first();
@@ -50,5 +50,18 @@ class CourseController extends Controller
         }
            
         return Inertia::render('course/show', ['course' => $course, 'lessons' => $lessons, 'crudAccess' => $crudAccess, 'isEnrolled' => $isEnrolled]);
+    }
+
+    public function search (Request $request)
+    {
+        //dd(($request[`query`])['0']);
+        $query = array_values($request[`query`])[0];
+        //dd($query);
+        $courses = Course::with('owner','category')
+                    ->where('name', 'LIKE', '%'.$query.'%')
+                    ->orWhereHas('category', fn($category) => $category->where('name', 'LIKE', '%'.$query.'%'))
+                    ->paginate(15);
+        return Inertia::render('course/index', ['courses' => $courses]);
+        //dd($search);
     }
 }

@@ -9,12 +9,17 @@ use Inertia\Inertia;
 
 class AdminCategoryController extends Controller
 {
-    public function index ()
+    public function index (Request $request)
     {
-        //$categories = Category::withCount('courses')->paginate(15);
-        $categories = Category::paginate(15);
-        //dd($categories->all());
-        return Inertia::render('admin/course/category/index', ['categories' => $categories]);
+        $sortField = $request->input('sortField', 'id');
+        $sortDirection = $request->input('sortDirection', 'asc');
+        $search = $request->input('search');
+        $categories = Category::where('name', 'LIKE', '%'.$search.'%')
+                                ->withCount('courses')
+                                ->orderBy($sortField, $sortDirection)
+                                ->paginate(15)
+                                ->withQueryString();
+        return Inertia::render('admin/course/category/index', ['categories' => $categories, 'sortField' => $sortField, 'sortDirection' => $sortDirection]);
     }
 
     public function show ($id)
@@ -65,12 +70,5 @@ class AdminCategoryController extends Controller
 
         $category->delete();
         return redirect()->route('admin.category.index')->with('success', 'category Deleted Successefuly');
-    }
-
-    public function search (Request $request)
-    {
-        $query = array_values($request[`query`])[0];
-        $categories = Category::where('name', 'LIKE', '%'.$query.'%')->paginate(15);
-        return Inertia::render('admin/course/category/index', ['categories' => $categories]);
     }
 }

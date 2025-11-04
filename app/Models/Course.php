@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Category;
 use App\Models\Lesson;
@@ -11,6 +12,7 @@ class Course extends Model
 {
     /** @use HasFactory<\Database\Factories\CourseFactory> */
     use HasFactory;
+    use SoftDeletes;
 
     protected $fillable = ['name', 'image_url', 'description', 'owner_id', 'category_id', 'price', 'status'];
 

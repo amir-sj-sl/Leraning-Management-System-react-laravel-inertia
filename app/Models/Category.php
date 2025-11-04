@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Course;
 
@@ -11,10 +11,11 @@ use App\Models\Course;
 class Category extends Model
 {
     use HasFactory;
+    use SoftDeletes;
 
     protected $fillable = ['name','description'];
 
     public function courses () {
-        $this->hasMany(Course::class);
+        return $this->hasMany(Course::class);
     }
 }

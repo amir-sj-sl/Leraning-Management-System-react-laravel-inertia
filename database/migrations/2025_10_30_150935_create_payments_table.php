@@ -23,6 +23,7 @@ return new class extends Migration
             // $table->json('metadata')->nullable();
             $table->timestamp('refunded_at')->nullable()->default(null);
             $table->timestamps();
+            $table->softDeletes();
 
         });
     }

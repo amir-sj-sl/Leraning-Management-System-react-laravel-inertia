@@ -1,19 +1,19 @@
+import { CircleChevronLeft, CircleChevronRight } from 'lucide-react';
 import { useState } from 'react';
 
 export default function ({ enrolment }) {
     const [showMore, setShowMore] = useState(false);
     const clickShowMoreHandle = () => {
         setShowMore(!showMore);
-        console.log(showMore);
     };
 
     return (
         <div
-            className="mx-4 flex w-full rounded-3xl bg-primary px-4 py-2 text-sm text-secondary"
+            className="flex w-full flex-wrap justify-between rounded-2xl bg-primary px-4 py-2 text-sm text-secondary"
             key={enrolment.id}
         >
             {/* Visible Info */}
-            <div className="w-1/2">
+            <div className="">
                 <p>
                     <span className="text-text-color-hover">
                         Student Name:{' '}
@@ -37,7 +37,7 @@ export default function ({ enrolment }) {
 
             {/* Hidden Info */}
             {showMore == true && (
-                <div className="transition-all">
+                <div className="">
                     <p>
                         <span className="text-text-color-hover">Price:</span>{' '}
                         <span>{enrolment.course.price}</span>
@@ -52,9 +52,15 @@ export default function ({ enrolment }) {
                     </p>
                 </div>
             )}
-            <button onClick={clickShowMoreHandle} className="mx-auto">
-                {' '}
-                Show {showMore == true ? 'less' : 'more'}{' '}
+            <button
+                onClick={clickShowMoreHandle}
+                className="mr-0 hover:cursor-pointer"
+            >
+                {showMore == true ? (
+                    <CircleChevronLeft />
+                ) : (
+                    <CircleChevronRight />
+                )}{' '}
             </button>
         </div>
     );

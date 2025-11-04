@@ -1,4 +1,6 @@
-import { Link, useForm, usePage } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { Pencil, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import AppLayout from '../../../../layouts/app-layout';
 import { dashboard } from '../../../../routes';
 import { type BreadcrumbItem } from '../../../../types';
@@ -10,14 +12,52 @@ export const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function index() {
-    const { categories } = usePage<SharedData>().props;
-    // console.log(categories);
-    const { data, setData, post } = useForm({
-        query: '',
-    });
+    const {
+        categories,
+        search: initialSearch,
+        sortDirection,
+        sortField,
+    } = usePage<SharedData>().props;
+    console.log(categories);
 
+    /* Search Functionality */
+    const [search, setSearch] = useState(initialSearch || '');
+    const handleSearch = (e) => {
+        router.get(
+            '/admin/categories',
+            { search },
+            {
+                preserveState: true,
+                replace: true,
+            },
+        );
+    };
+
+    /* Sort Functionality */
+    const handleSort = (sort) => {
+        const newDirection =
+            sortField == sort
+                ? sortDirection === 'asc'
+                    ? 'desc'
+                    : 'asc'
+                : 'asc';
+        router.get(
+            '/admin/categories',
+            { search, sortDirection: newDirection, sortField: sort },
+            {
+                preserveState: true,
+                replace: true,
+            },
+        );
+    };
+
+    const renderSortArrow = (field) => {
+        if (sortField != field) return null;
+        return sortDirection == 'asc' ? ' ^' : ' ˇ';
+    };
+
+    /* Delete Functionality */
     const { delete: destroy, processing } = useForm();
-
     function handleDelete(e, id) {
         e.preventDefault();
         if (confirm('Are you sure?')) {
@@ -25,17 +65,11 @@ export default function index() {
         }
     }
 
-    const handleSearch = (e) => {
-        e.preventDefault();
-        console.log(data);
-        post('/admin/category');
-    };
-
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <div className="h-full bg-primary-active">
-                <div className="flex justify-between bg-secondary py-6">
-                    <div className="ml-2">
+                <div className="flex-col justify-between bg-secondary px-2 py-6 sm:flex-row">
+                    <div className="">
                         <Link
                             href="/admin/category/create"
                             className="mr-2 rounded-full bg-accent px-4 py-2 text-lg text-text-color hover:bg-accent-hover hover:text-text-color-hover active:bg-accent-active active:text-text-color-active"
@@ -44,17 +78,17 @@ export default function index() {
                         </Link>
                     </div>
                     <div>
-                        <form onSubmit={handleSearch}>
+                        <form onSubmit={(e) => handleSearch(e)}>
                             <label htmlFor="" className="hidden">
-                                Search in Categories
+                                search in Users
                             </label>
                             <input
+                                className="mt-4 h-8 rounded-full"
                                 type="search"
-                                placeholder="Search in Categories..."
-                                onChange={(e) =>
-                                    setData('query', e.target.value)
-                                }
-                            ></input>
+                                placeholder="Search in Users..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                            />
                         </form>
                     </div>
                 </div>
@@ -65,28 +99,43 @@ export default function index() {
                             <tr>
                                 <th
                                     scope="col"
-                                    className="px-2 py-1.5 text-left text-sm font-semibold text-accent"
+                                    className="px-2 py-1.5 text-left text-sm font-semibold text-accent hover:cursor-pointer"
+                                    onClick={() => handleSort('id')}
                                 >
                                     ID
+                                    {renderSortArrow('id')}
                                 </th>
                                 <th
                                     scope="col"
-                                    className="px-2 py-1.5 text-left text-sm font-semibold text-accent"
+                                    className="px-2 py-1.5 text-left text-sm font-semibold text-accent hover:cursor-pointer"
+                                    onClick={() => handleSort('name')}
                                 >
                                     Name
+                                    {renderSortArrow('name')}
                                 </th>
                                 <th
                                     scope="col"
-                                    className="px-2 py-1.5 text-left text-sm font-semibold text-accent"
+                                    className="px-2 py-1.5 text-left text-sm font-semibold text-accent hover:cursor-pointer"
+                                    onClick={() => handleSort('courses_count')}
                                 >
                                     Courses Count
+                                    {renderSortArrow('courses_count')}
                                 </th>
-                                <th>Created At</th>
                                 <th
                                     scope="col"
-                                    className="px-2 py-1.5 text-left text-sm font-semibold text-accent"
+                                    className="px-2 py-1.5 text-left text-sm font-semibold text-accent hover:cursor-pointer"
+                                    onClick={() => handleSort('created_at')}
+                                >
+                                    Created At
+                                    {renderSortArrow('created_at')}
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="px-2 py-1.5 text-left text-sm font-semibold text-accent hover:cursor-pointer"
+                                    onClick={() => handleSort('updated_at')}
                                 >
                                     Last Update
+                                    {renderSortArrow('updated_at')}
                                 </th>
                                 <th
                                     scope="col"
@@ -124,7 +173,7 @@ export default function index() {
                                     </td>
 
                                     <td className="px-2 py-1.5">
-                                        {/* {category.courses_count} */}
+                                        {category.courses_count}
                                     </td>
                                     <td className="px-2 py-1.5">
                                         {category.created_at
@@ -137,13 +186,16 @@ export default function index() {
                                             .replace('T', ' at ')}
                                     </td>
                                     <td className="px-2 py-1.5 text-center">
-                                        <a
-                                            href={`/admin/category/${category.id}/edit`}
-                                            type="submit"
-                                            className="rounded bg-blue-600 px-3 py-1 text-white transition hover:cursor-pointer hover:bg-blue-700"
+                                        <form
+                                            action={`/admin/category/${category.id}/edit`}
                                         >
-                                            Edit
-                                        </a>
+                                            <button
+                                                type="submit"
+                                                className="inline rounded bg-blue-600 px-3 py-1 text-white transition hover:cursor-pointer hover:bg-blue-700"
+                                            >
+                                                <Pencil />
+                                            </button>
+                                        </form>
                                     </td>
                                     <td className="px-2 py-1.5 text-center">
                                         <form
@@ -155,7 +207,7 @@ export default function index() {
                                                 type="submit"
                                                 className="rounded bg-red-600 px-3 py-1 text-white transition hover:cursor-pointer hover:bg-red-700"
                                             >
-                                                Delete
+                                                <Trash2 />
                                             </button>
                                         </form>
                                     </td>
@@ -163,13 +215,15 @@ export default function index() {
                             ))}
                         </tbody>
                     </table>
-                    <div>
+                    <div className="my-2 flex flex-wrap text-center">
                         {categories.links.map((link) =>
                             link.url ? (
                                 <Link
-                                    className={
-                                        '${link.active ? "font-bold underline" : "text-blue-400"} mx-1 bg-amber-200 p-1 text-blue-800'
-                                    }
+                                    className={`mx-1 block h-8 min-w-8 rounded-xl px-2 py-1 hover:bg-secondary-hover hover:text-accent-hover active:bg-secondary-active active:text-accent-active ${
+                                        link.active
+                                            ? 'bg-accent font-bold text-secondary'
+                                            : 'bg-secondary text-accent'
+                                    } `}
                                     key={link.label}
                                     href={link.url}
                                     dangerouslySetInnerHTML={{
@@ -178,7 +232,7 @@ export default function index() {
                                 />
                             ) : (
                                 <span
-                                    className="cursor-not-allowed text-gray-300"
+                                    className="mx-1 block h-8 min-w-8 cursor-not-allowed rounded-xl bg-gray-300 px-2 py-1 text-secondary-active"
                                     key={link.label}
                                     dangerouslySetInnerHTML={{
                                         __html: link.label,

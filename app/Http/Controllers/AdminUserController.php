@@ -8,10 +8,17 @@ use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 class AdminUserController extends Controller
 {
-    public function index ()
+    public function index (Request $request)
     {
-        $users = User::withCount('enrollments')->paginate(20);
-        return Inertia::render('admin/user/index', ['users' => $users]);
+        $sortField = $request->input('sortField', 'id');
+        $sortDirection = $request->input('sortDirection', 'asc');
+        $search = $request->input('search');
+        $users = User::where('name', 'LIKE', '%'.$search.'%')
+                        ->withCount('enrollments')
+                        ->orderBy($sortField, $sortDirection)
+                        ->paginate(20)
+                        ->withQueryString();
+        return Inertia::render('admin/user/index', ['users' => $users, 'sortField' => $sortField, 'sortDirection' => $sortDirection]);
     }
 
     public function show ($id)
@@ -78,15 +85,12 @@ class AdminUserController extends Controller
         return redirect()->route('admin.user.index')->with('success', 'User Deleted Successefuly');
     }
 
-    public function search (Request $request)
+    /* public function search (Request $request)
     {
-        //dd(($request[`query`])['0']);
         $query = array_values($request[`query`])[0];
-        //dd($query);
         $users = User::where('name', 'LIKE', '%'.$query.'%')->withCount('enrollments')->paginate(15);
         return Inertia::render('admin/user/index', ['users' => $users]);
-        //dd($search);
-    }
+    } */
 
     public function report ()
     {

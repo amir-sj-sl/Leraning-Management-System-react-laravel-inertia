@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('content');
             $table->foreignId('course_id')->constrained()->onDelete('cascade');
             $table->timestamps();
+            $table->softDeletes();
+
         });
     }
 

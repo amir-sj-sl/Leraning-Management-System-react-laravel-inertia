@@ -21,6 +21,8 @@ return new class extends Migration
             $table->decimal('price');
             $table->string('status');
             $table->timestamps();
+            $table->softDeletes();
+
         });
     }
 

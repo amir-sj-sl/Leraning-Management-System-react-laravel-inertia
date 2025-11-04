@@ -1,7 +1,7 @@
 import OurCourseCard from '@/components/landingpage/OurCourseCard';
 import Layout from '@/components/Layout';
 import { type SharedData } from '@/types';
-import { /* Head,*/ Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 
 export default function index() {
     const { courses } = usePage<SharedData>().props;
@@ -28,20 +28,22 @@ export default function index() {
                 ))}
             </div>
 
-            <div>
+            <div className="mt-4 flex flex-wrap text-center">
                 {courses.links.map((link) =>
                     link.url ? (
                         <Link
-                            className={
-                                '${link.active ? "font-bold underline" : "text-blue-400"} mx-1 bg-amber-200 p-1 text-blue-800'
-                            }
+                            className={`mx-1 block h-8 min-w-8 rounded-xl px-2 py-1 hover:bg-secondary-hover hover:text-accent-hover active:bg-secondary-active active:text-accent-active ${
+                                link.active
+                                    ? 'bg-accent font-bold text-secondary'
+                                    : 'bg-secondary text-accent'
+                            } `}
                             key={link.label}
                             href={link.url}
                             dangerouslySetInnerHTML={{ __html: link.label }}
                         />
                     ) : (
                         <span
-                            className="cursor-not-allowed text-gray-300"
+                            className="mx-1 block h-8 min-w-8 cursor-not-allowed rounded-xl bg-gray-300 px-2 py-1 text-secondary-active"
                             key={link.label}
                             dangerouslySetInnerHTML={{ __html: link.label }}
                         ></span>

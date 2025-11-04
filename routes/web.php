@@ -32,7 +32,8 @@ Route::controller(AdminDashboardContoller::class)->middleware(['auth', 'verified
     Route::get('/dashboard', 'index')->name('dashboard');
 });
 
-Route::get('course', [CourseController::class, 'index']);
+Route::get('/course', [CourseController::class, 'index']);
+Route::post('/course', [CourseController::class, 'search']);
 Route::get('/course/{id}', [CourseController::class, 'show']);
 
 /* Route::middleware(['role:student'])->groupe(function () {
@@ -41,7 +42,6 @@ Route::get('/course/{id}', [CourseController::class, 'show']);
 
 Route::controller(AdminCourseController::class)->middleware('role:admin')->group(function() {
     Route::get('/admin/course', 'index')->name('admin.course.index');
-    Route::post('/admin/course', 'search');
     Route::get('/admin/course/create', 'create');
     Route::post('/admin/course/store', 'store');
     Route::get('/admin/course/{id}', 'show');
@@ -52,7 +52,6 @@ Route::controller(AdminCourseController::class)->middleware('role:admin')->group
 
 Route::controller(AdminCategoryController::class)->middleware('role:admin')->group(function() {
     Route::get('/admin/categories', 'index')->name('admin.category.index');
-    Route::post('/admin/category', 'search');
     Route::get('/admin/category/create', 'create');
     Route::post('/admin/category/store', 'store');
     Route::get('/admin/category/{id}', 'show');
@@ -75,7 +74,6 @@ Route::controller(AdminLessonController::class)->middleware('role:admin')->group
 }); */
 Route::controller(AdminUserController::class)->middleware('role:admin')->group(function() {
     Route::get('/admin/users', 'index')->name('admin.user.index');
-    Route::post('/admin/users', 'search');
     Route::get('/admin/user/create', 'create');
     Route::post('/admin/user/store', 'store');
     Route::get('/admin/user/{id}/edit', 'edit');
@@ -102,9 +100,7 @@ Route::controller(TeacherCourseController::class)->middleware('role:teacher')->g
     Route::delete('/teacher/course/{id}', 'destroy');
 });
 
-Route::controller(StudentCourseController::class)->middleware('role:student')->group(function() {
-    Route::get('/student/course', 'index')->name('student.course.index');
-});
+
 
 Route::middleware(['auth'])->controller(EnrollmentController::class)->group(function() {
     Route::post('/enrollment', 'store');

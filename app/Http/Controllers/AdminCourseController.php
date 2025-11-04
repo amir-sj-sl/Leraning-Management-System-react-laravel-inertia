@@ -12,22 +12,28 @@ use Inertia\Inertia;
 
 class AdminCourseController extends Controller
 {
-    public function index ()
+    public function index (Request $request)
     {
-        $courses = Course::withCount('enrollments')->with('owner','category')->paginate(15);
-        /* $courses = Course::with('owner')->with('category')->paginate(20);
-        return Inertia::render('admin/dashboard/course/index', ['courses' => $courses]); */
-        return Inertia::render('admin/course/index', ['courses' => $courses]);
-    }
+        $sortField = $request->input('sortField', 'id');
+        $sortDirection = $request->input('sortDirection', 'asc');
+        $search = $request->input('search');
+        $query = Course::where('courses.name', 'LIKE', '%'.$search.'%')
+                        ->with('owner','category');
+        if ($sortField == 'category_name') {
+            $query->join('categories', 'courses.category_id', '=', 'categories.id')
+                    ->orderBy('categories.name', $sortDirection)
+                    ->select('courses.*');
+        } elseif ($sortField == 'owner_name') {
+            $query->join('users', 'courses.owner_id', '=', 'users.id')
+                    ->orderBy('users.name', $sortDirection)
+                    ->select('courses.*');
+        } else {
+            $query->orderBy($sortField, $sortDirection);
+        }
 
-    public function search (Request $request)
-    {
-        //dd(($request[`query`])['0']);
-        $query = array_values($request[`query`])[0];
-        //dd($query);
-        $courses = Course::where('name', 'LIKE', '%'.$query.'%')->withCount('enrollments')->with('owner','category')->paginate(15);
-        return Inertia::render('admin/course/index', ['courses' => $courses]);
-        //dd($search);
+        $courses = $query->withCount('enrollments')->paginate(15)->withQueryString();
+                            
+        return Inertia::render('admin/course/index', ['courses' => $courses, 'sortField' => $sortField, 'sortDirection' => $sortDirection]);
     }
 
     public function show ($id)

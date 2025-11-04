@@ -1,15 +1,25 @@
 import { dashboard, login, register } from '@/routes';
 import { type SharedData } from '@/types';
-import { Link, usePage } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
+import { Search } from 'lucide-react';
 import { useState } from 'react';
 import logo from './../../../public/images/logo.svg';
 export default function Header() {
     const [mobileMenueIsOpen, setMobileMenueIsOpen] = useState(false);
     const { auth } = usePage<SharedData>().props;
-    // console.log(auth);
+
+    const { data, setData, post } = useForm({
+        query: '',
+    });
+
+    const handleSearch = (e) => {
+        e.preventDefault();
+        // console.log(data);
+        post('/course');
+    };
     return (
         <header className="bg-primary">
-            <div className="flex h-24 items-center gap-2 border-b-2 border-accent px-4 py-4 sm:h-14 sm:px-6">
+            <div className="flex h-24 items-center gap-2 border-b-2 border-accent px-4 py-4 md:h-14 md:px-6">
                 <Link href="/" className="w-16 max-sm:flex-1">
                     <img src={logo} alt="" />
                 </Link>
@@ -36,14 +46,28 @@ export default function Header() {
                         href="/"
                         className="rounded-sm px-2 py-1 text-accent transition-colors hover:bg-primary-hover hover:text-accent-hover active:bg-primary-active active:text-accent-active"
                     >
-                        Pricing
-                    </Link>
-                    <Link
-                        href="/"
-                        className="rounded-sm px-2 py-1 text-accent transition-colors hover:bg-primary-hover hover:text-accent-hover active:bg-primary-active active:text-accent-active"
-                    >
                         Contact
                     </Link>
+                    <form
+                        className="relative my-auto max-w-1/3 flex-1"
+                        onSubmit={handleSearch}
+                    >
+                        <label htmlFor="" className="hidden">
+                            Search
+                        </label>
+                        <input
+                            type="search"
+                            placeholder="Search..."
+                            onChange={(e) => setData('query', e.target.value)}
+                            className="w-full rounded-2xl border-2 border-accent px-2 py-0.5 text-accent"
+                        />
+                        <button
+                            type="submit"
+                            className="absolute top-0.5 right-1 rounded-full text-accent"
+                        >
+                            <Search />
+                        </button>
+                    </form>
                 </nav>
                 <div className="flex gap-2 *:px-3 *:py-2 *:text-xl *:sm:text-base">
                     {auth.user ? (
@@ -113,14 +137,28 @@ export default function Header() {
                     href="/"
                     className="rounded-sm px-4 py-5 text-3xl text-accent transition-colors hover:bg-primary-hover hover:text-accent-hover active:bg-primary-active active:text-accent-active"
                 >
-                    Pricing
-                </Link>
-                <Link
-                    href="/"
-                    className="rounded-sm px-4 py-5 text-3xl text-accent transition-colors hover:bg-primary-hover hover:text-accent-hover active:bg-primary-active active:text-accent-active"
-                >
                     Contact
                 </Link>
+                <form
+                    className="relative my-auto w-full px-4 pb-5 text-3xl"
+                    onSubmit={handleSearch}
+                >
+                    <label htmlFor="" className="hidden">
+                        Search
+                    </label>
+                    <input
+                        type="search"
+                        placeholder="Search..."
+                        onChange={(e) => setData('query', e.target.value)}
+                        className="w-full rounded-full border-2 border-accent px-4 py-5 text-accent"
+                    />
+                    <button
+                        type="submit"
+                        className="absolute top-1 right-7 rounded-full text-accent"
+                    >
+                        <Search size={64} />
+                    </button>
+                </form>
             </nav>
         </header>
     );
